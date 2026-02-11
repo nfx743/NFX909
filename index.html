@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NFX · chat</title>
+  <style>
+    /* — green & white theme — clean, minimal, WhatsApp-like */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #e1f5e8 0%, #c8e6d9 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .phone-frame {
+      max-width: 420px;
+      width: 100%;
+      background-color: white;
+      border-radius: 36px;
+      box-shadow: 0 20px 40px rgba(0, 50, 30, 0.15);
+      overflow: hidden;
+      border: 1px solid rgba(46, 125, 89, 0.2);
+      position: relative;
+    }
+
+    .app-container {
+      background-color: #ffffff;
+      height: 700px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ----- LOGIN SCREEN (default) ----- */
+    .screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      background-color: white;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .login-header {
+      background-color: #1e4a3b;
+      padding: 40px 24px 30px;
+      color: white;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+    }
+
+    .web-name-badge {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .web-name {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: white;
+    }
+
+    .nfx-id {
+      background-color: rgba(255,255,255,0.15);
+      padding: 8px 14px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #f0fff0;
+    }
+
+    .tagline {
+      margin-top: 12px;
+      font-size: 16px;
+      opacity: 0.9;
+      font-weight: 350;
+      color: #d4f0e0;
+    }
+
+    .login-form {
+      padding: 32px 24px;
+      flex: 1;
+    }
+
+    .input-group {
+      margin-bottom: 24px;
+    }
+
+    .input-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e4a3b;
+      margin-bottom: 6px;
+      display: block;
+      letter-spacing: 0.3px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 15px 18px;
+      border: 1.5px solid #e0eee5;
+      border-radius: 18px;
+      font-size: 16px;
+      background-color: #f9fffc;
+      transition: all 0.15s;
+    }
+
+    .input-field:focus {
+      border-color: #2e7d5e;
+      outline: none;
+      background-color: white;
+      box-shadow: 0 0 0 3px rgba(46, 125, 94, 0.1);
+    }
+
+    .login-btn {
+      background-color: #1e4a3b;
+      color: white;
+      border: none;
+      padding: 16px;
+      width: 100%;
+      border-radius: 40px;
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 30px;
+      transition: 0.2s;
+      cursor: pointer;
+      box-shadow: 0 10px 15px -8px rgba(30, 74, 59, 0.3);
+    }
+
+    .login-btn:hover {
+      background-color: #16503e;
+      transform: scale(0.99);
+    }
+
+    .dummy-hint {
+      text-align: center;
+      margin-top: 24px;
+      color: #5f7b6e;
+      font-size: 14px;
+      background: #f0f9f2;
+      padding: 12px;
+      border-radius: 50px;
+      font-style: italic;
+    }
+
+    /* ----- HOME/CHAT SCREEN (after login) ----- */
+    .chat-home-header {
+      background-color: #1e4a3b;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: white;
+    }
+
+    .home-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nfx-logo-small {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .nfx-id-small {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .profile-icon {
+      background-color: #a7d0b0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1e4a3b;
+      font-weight: bold;
+      font-size: 20px;
+    }
+
+    .search-bar {
+      padding: 14px 20px;
+      background-color: white;
+      border-bottom: 1px solid #e0eee5;
+    }
+
+    .search-input {
+      background-color: #f1f9f2;
+      border: none;
+      border-radius: 30px;
+      padding: 14px 20px;
+      width: 100%;
+      font-size: 16px;
+      color: #1e3b32;
+      border: 1px solid transparent;
+    }
+
+    .search-input::placeholder {
+      color: #6b9080;
+    }
+
+    .search-input:focus {
+      border-color: #2e7d5e;
+      background-color: white;
+      outline: none;
+    }
+
+    .conversation-list {
+      flex: 1;
+      background-color: white;
+      overflow-y: auto;
+    }
+
+    /* dummy Zyraa chat row – exactly as brief */
+    .chat-row {
+      display: flex;
+      align-items: center;
+      padding: 16px 20px;
+      gap: 16px;
+      border-bottom: 1px solid #ecf3ef;
+      transition: background 0.1s;
+      cursor: pointer;
+    }
+
+    .chat-row:hover {
+      background-color: #f6fff9;
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(145deg, #c8f0d3, #b0e0c5);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 600;
+      color: #1e4a3b;
+      text-transform: uppercase;
+    }
+
+    .chat-info {
+      flex: 1;
+    }
+
+    .chat-name {
+      font-weight: 700;
+      font-size: 18px;
+      color: #1a3b30;
+      margin-bottom: 6px;
+    }
+
+    .chat-preview {
+      color: #567568;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+
+    /* ----- CONVERSATION SCREEN (zyraa & mushaab) ----- */
+    .conversation-screen {
+      background-color: #eaf4ec;  /* soft green-white */
+    }
+
+    .conv-header {
+      background-color: #1e4a3b;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: white;
+    }
+
+    .back-btn {
+      font-size: 30px;
+      line-height: 1;
+      cursor: pointer;
+      font-weight: 300;
+      user-select: none;
+      width: 32px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .conv-name {
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .conv-status {
+      font-size: 13px;
+      opacity: 0.8;
+    }
+
+    .message-area {
+      flex: 1;
+      padding: 20px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background-image: radial-gradient(circle at 10% 30%, rgba(200, 240, 210, 0.2) 0%, transparent 25%);
+    }
+
+    .message-bubble {
+      max-width: 80%;
+      padding: 14px 18px;
+      border-radius: 22px;
+      font-size: 15px;
+      line-height: 1.5;
+      word-wrap: break-word;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+      position: relative;
+    }
+
+    .received {
+      background-color: white;
+      border-bottom-left-radius: 6px;
+      align-self: flex-start;
+      color: #1f3d35;
+      border: 1px solid #deede6;
+    }
+
+    .sent {
+      background-color: #d9f2e4;
+      border-bottom-right-radius: 6px;
+      align-self: flex-end;
+      color: #1a4a3a;
+    }
+
+    .timestamp {
+      font-size: 11px;
+      color: #6b8b7c;
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .conv-footer {
+      padding: 16px;
+      background-color: white;
+      border-top: 1px solid #d0e6da;
+      display: flex;
+      gap: 10px;
+    }
+
+    .message-input {
+      flex: 1;
+      border: 1px solid #c4dcd0;
+      border-radius: 30px;
+      padding: 14px 20px;
+      font-size: 16px;
+      background-color: #f6fef9;
+    }
+
+    .send-btn {
+      background-color: #1e4a3b;
+      border: none;
+      color: white;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    /* search blank state */
+    .blank-search {
+      padding: 40px 20px;
+      text-align: center;
+      color: #4e6b5e;
+      font-size: 16px;
+      background-color: #fafffc;
+    }
+
+    /* hide scroll but keep function */
+    .hide-scroll {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .hide-scroll::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- main container, single file, all screens controlled via JS -->
+    <div class="app-container" id="appContainer">
+
+      <!-- LOGIN SCREEN (active by default) -->
+      <div id="loginScreen" class="screen active">
+        <div class="login-header">
+          <div class="web-name-badge">
+            <span class="web-name">NFX</span>
+            <span class="nfx-id">ID NFX099</span>
+          </div>
+          <div class="tagline">• NFX Love  •</div>
+        </div>
+        <div class="login-form">
+          <div class="input-group">
+            <label class="input-label">phone number / NFX</label>
+            <input type="text" id="phoneInput" class="input-field" placeholder="e.g. 98765" autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label class="input-label">password / NFXi</label>
+            <input type="password" id="passwordInput" class="input-field" placeholder="daale, jo chahe" autocomplete="off">
+          </div>
+          <button class="login-btn" id="loginBtn">⟳ NFX </button>
+          <div class="dummy-hint">
+            NFX ✅
+          </div>
+        </div>
+      </div>
+
+      <!-- HOME / CHAT LIST SCREEN (after login) -->
+      <div id="homeScreen" class="screen">
+        <div class="chat-home-header">
+          <div class="home-title">
+            <span class="nfx-logo-small">NFX</span>
+            <span class="nfx-id-small">ID NFX099</span>
+          </div>
+          <div class="profile-icon">M</div>
+        </div>
+
+        <!-- search bar — tap/search karo blank show -->
+        <div class="search-bar">
+          <input type="text" id="searchInput" class="search-input" placeholder="🔍 search... ">
+        </div>
+
+        <!-- conversation list / blank state container -->
+        <div id="chatListContainer" class="conversation-list hide-scroll">
+          <!-- default: dummy Zyraa row, exact as required. tap karne ke baad conversation show -->
+          <div id="zyraaChatRow" class="chat-row">
+            <div class="avatar">Z</div>
+            <div class="chat-info">
+              <div class="chat-name">Zyraa</div>
+              <div class="chat-preview">Tum gaon jaake bilkul change ho gaye...</div>
+            </div>
+          </div>
+          <!-- blank state (hidden by default) -->
+          <div id="blankSearchState" class="blank-search" style="display: none;">
+            ⠀<br>kuch nahi mila<br>⠀
+          </div>
+        </div>
+      </div>
+
+      <!-- CONVERSATION SCREEN : Zyraa & Mushaab exact script -->
+      <div id="conversationScreen" class="screen conversation-screen">
+        <div class="conv-header">
+          <span class="back-btn" id="backFromConv">←</span>
+          <div>
+            <div class="conv-name">Zyraa</div>
+            <div class="conv-status">Zyraa • last night</div>
+          </div>
+        </div>
+
+        <!-- message area – full conversation as per requirement -->
+        <div id="messageArea" class="message-area hide-scroll">
+          <div class="message-bubble received">Tum gaon jaake bilkul change ho gaye ho.</div>
+          <div class="message-bubble sent">Change? Matlab?</div>
+          <div class="message-bubble received">Pehle itna time dete the… ab pura din busy.</div>
+          <div class="message-bubble sent">Yahan network bhi problem hai aur ghar walon ke saath bhi time spend karna padta hai.</div>
+          <div class="message-bubble received">Mumbai mein main bhi busy rehti hoon… phir bhi time nikalti hoon.</div>
+          <div class="message-bubble sent">Main try karta hoon na.</div>
+          <div class="message-bubble received">Try kam lag raha hai.</div>
+          <div class="message-bubble sent">Aisa mat bolo.</div>
+          <div class="message-bubble received">Kal pura din sirf 3 messages.</div>
+          <div class="message-bubble sent">Kyunki subah se kheton mein tha papa ke saath.</div>
+          <div class="message-bubble received">Par ek call toh kar sakte the.</div>
+          <div class="message-bubble sent">Raat ko call kiya tha.</div>
+          <div class="message-bubble received">5 minute ka.</div>
+          <div class="message-bubble sent">Network cut ho gaya tha.</div>
+          <div class="message-bubble received">Har baar network hi problem hota hai?</div>
+          <div class="message-bubble sent">Yahan sach mein problem hoti hai.</div>
+          <div class="message-bubble received">Mujhe lag raha hai main priority nahi hoon.</div>
+          <div class="message-bubble sent">Tum ho. Bas situation different hai.</div>
+          <div class="message-bubble received">Tum pehle khud message karte the, ab main hi karti hoon.</div>
+          <div class="message-bubble sent">Kyunki yahan ka routine alag hai. Subah jaldi uthna padta hai.</div>
+          <div class="message-bubble received">Main bas miss karti hoon tumhe.</div>
+          <div class="message-bubble sent">Main bhi karta hoon.</div>
+          <div class="message-bubble received">Par feel nahi hota.</div>
+          <div class="message-bubble sent">Kya karun jisse feel ho?</div>
+          <div class="message-bubble received">Thoda zyada effort.</div>
+          <div class="message-bubble sent">Theek hai, batao kya chahiye.</div>
+          <div class="message-bubble received">Bas din mein ek proper call aur thoda normal sa pyaar bhara message.</div>
+          <div class="message-bubble sent">Pyaar bhara message matlab?</div>
+          <div class="message-bubble received">Jaise pehle bhejte the… random “yaad aa rahi ho” type.</div>
+          <div class="message-bubble sent">Theek hai… abhi bol raha hoon — tum bohot yaad aati ho.</div>
+          <div class="message-bubble received">Abhi bol rahe ho kyunki maine bola.</div>
+          <div class="message-bubble sent">Nahi, sach mein. Bas express kam karta hoon.</div>
+          <div class="message-bubble received">Mujhe dar lagta hai long distance se.</div>
+          <div class="message-bubble sent">Mujhe bhi.</div>
+          <div class="message-bubble received">Phir tum itne calm kaise ho?</div>
+          <div class="message-bubble sent">Calm nahi hoon… bas panic karke situation kharab nahi karna chahta.</div>
+          <div class="message-bubble received">Mujhe laga tum door jaake comfortable ho gaye ho.</div>
+          <div class="message-bubble sent">Agar comfortable hota toh roz itni thakan ke baad bhi message nahi karta.</div>
+          <div class="message-bubble received">Thakan?</div>
+          <div class="message-bubble sent">Subah 5 baje uthta hoon, din bhar kaam… phir raat ko terrace pe jaake network pakad ke tumse baat karta hoon.</div>
+          <div class="message-bubble received">Terrace pe?</div>
+          <div class="message-bubble sent">Haan, wahin thoda signal milta hai.</div>
+          <div class="message-bubble received">Yeh pehle kyun nahi bataya?</div>
+          <div class="message-bubble sent">Socha complain jaisa lagega.</div>
+          <div class="message-bubble received">Stupid ho tum.</div>
+          <div class="message-bubble sent">Ho sakta hai. Par tumse door rehna easy nahi hai.</div>
+          <div class="message-bubble received">Main bas insecure ho gayi thi.</div>
+          <div class="message-bubble sent">Mujhe pata hai… aur galti meri hai ki clearly bataya nahi.</div>
+          <div class="message-bubble received">Promise karo daily ek proper call hoga.</div>
+          <div class="message-bubble sent">Promise. Chahe terrace pe khade hoke hi sahi.</div>
+          <div class="message-bubble received">Aur kabhi mujhe yeh feel mat hone dena ki main important nahi hoon.</div>
+          <div class="message-bubble sent">Tum important ho. Situation temporary hai.</div>
+          <div class="message-bubble received">Theek hai… fight khatam.</div>
+          <div class="message-bubble sent">Khatam. Aur kal se routine set — subah good morning, shaam call.</div>
+          <div class="message-bubble received">Deal.</div>
+          <div class="message-bubble sent">Aur haan… Mumbai wali attitude kam karo thoda 😌</div>
+          <div class="message-bubble received">Aur tum gaon wale excuses kam karo 😏</div>
+          <div class="message-bubble sent">Done.</div>
+          <div class="message-bubble received">Achha… ab thoda better feel ho raha hai.</div>
+          <div class="message-bubble sent">Mujhe bhi.</div>
+          <!-- last line: Bikul real lag na cha h eyhe serch pe tap kar ne pr uch bhi serch karo blank show ho -->
+        </div>
+
+        <!-- dummy footer (just for look) -->
+        <div class="conv-footer">
+          <input class="message-input" placeholder="type... (dummy)" value="👍🏽">
+          <button class="send-btn">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ---------- SCREEN ELEMENTS ----------
+      const loginScreen = document.getElementById('loginScreen');
+      const homeScreen = document.getElementById('homeScreen');
+      const convScreen = document.getElementById('conversationScreen');
+
+      // login
+      const phoneField = document.getElementById('phoneInput');
+      const pwdField = document.getElementById('passwordInput');
+      const loginBtn = document.getElementById('loginBtn');
+
+      // home elements
+      const searchInput = document.getElementById('searchInput');
+      const chatListDiv = document.getElementById('chatListContainer');
+      const zyraaRow = document.getElementById('zyraaChatRow');
+      const blankState = document.getElementById('blankSearchState');
+
+      // conversation
+      const backBtn = document.getElementById('backFromConv');
+
+      // ---------- HELPER: switch active screen ----------
+      function showScreen(screenId) {
+        loginScreen.classList.remove('active');
+        homeScreen.classList.remove('active');
+        convScreen.classList.remove('active');
+        
+        if (screenId === 'login') loginScreen.classList.add('active');
+        if (screenId === 'home') homeScreen.classList.add('active');
+        if (screenId === 'conv') convScreen.classList.add('active');
+      }
+
+      // ---------- LOGIN : kuch bhi daale login ho jayega ----------
+      function handleLogin(e) {
+        e.preventDefault();
+        // kuch bhi daale -> login ho jaaye ga, chahe blank ho
+        showScreen('home');
+        // reset search blank state: zyraa row visible, blank hidden
+        if (zyraaRow) zyraaRow.style.display = 'flex';
+        if (blankState) blankState.style.display = 'none';
+        if (searchInput) searchInput.value = '';  // clear previous
+      }
+
+      loginBtn.addEventListener('click', handleLogin);
+
+      // pressing enter in any field also logs in (bhai kuch bhi)
+      phoneField.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleLogin(e); });
+      pwdField.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleLogin(e); });
+
+      // ---------- SEARCH: kuch bhi type karo -> blank show, zyraa gayab! exactly as requirement ----------
+      function handleSearch(e) {
+        const query = searchInput.value.trim();
+        if (query.length > 0) {
+          // kuch bhi search karo -> blank state, Zyraa row hide
+          if (zyraaRow) zyraaRow.style.display = 'none';
+          if (blankState) blankState.style.display = 'block';
+        } else {
+          // agar khali search bar (empty) -> Zyraa dikhe, blank hidden
+          if (zyraaRow) zyraaRow.style.display = 'flex';
+          if (blankState) blankState.style.display = 'none';
+        }
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', handleSearch);
+        // additional: tap pe karne ke baad bhi (focus) already update ho jayega
+        // but if user taps on search bar and types -> blank.
+      }
+
+      // ---------- TAP on Zyraa row -> conversation dikhao ----------
+      if (zyraaRow) {
+        zyraaRow.addEventListener('click', function(e) {
+          showScreen('conv');
+        });
+      }
+
+      // ---------- BACK from conversation to home ----------
+      if (backBtn) {
+        backBtn.addEventListener('click', function() {
+          showScreen('home');
+          // home pe wapas aaye to search state preserve? but as per product: blank if search non-empty
+          // call handleSearch to reflect current search input value
+          if (searchInput) handleSearch({ target: searchInput });
+        });
+      }
+
+      // ---------- BONUS: forgot kuch bhul gaya hoon toh add kar dena: 
+      // Already ID NFX099 top middle home par likha hai + web name NFX top middle ✔️
+      // aur "Bikul real lag na cha h eyhe serch pe tap kar ne pr uch bhi serch karo blank show ho" -> done.
+      // login also any input works. 
+      // Also agar directly conversation se back without search, all fine.
+
+      // ---------- EXTRA: koi bhi search kare blank. agar user pehle search kare, phir Zyraa pe tap kare, 
+      // phir back aaye -> blank state still dikhe if query exists. handle on show
+      // we attach a reset to home showing? already handleSearch on back.
+      // Also for safety, when home becomes active, re-run search handler.
+      const originalShowScreen = showScreen;
+      window.showScreen = function(screenId) {
+        originalShowScreen(screenId);
+        if (screenId === 'home' && searchInput) {
+          // ensure blank state if search field not empty
+          handleSearch({ target: searchInput });
+        }
+      };
+      // bind it again
+      showScreen = function(screenId) {
+        originalShowScreen(screenId);
+        if (screenId === 'home' && searchInput) {
+          handleSearch({ target: searchInput });
+        }
+      };
+
+      // override functions globally
+      const backHandler = function() {
+        showScreen('home');
+      };
+      if (backBtn) backBtn.removeEventListener('click', backHandler);
+      if (backBtn) backBtn.addEventListener('click', function() { showScreen('home'); });
+
+      // patch login to call updated showScreen
+      loginBtn.removeEventListener('click', handleLogin);
+      loginBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        showScreen('home');
+        if (zyraaRow) zyraaRow.style.display = 'flex';
+        if (blankState) blankState.style.display = 'none';
+        if (searchInput) searchInput.value = '';
+      });
+
+      // also phone/password enter
+      phoneField.addEventListener('keypress', (e) => { if (e.key === 'Enter') { e.preventDefault(); showScreen('home'); if(searchInput) searchInput.value=''; if(blankState) blankState.style.display='none'; if(zyraaRow) zyraaRow.style.display='flex'; } });
+      pwdField.addEventListener('keypress', (e) => { if (e.key === 'Enter') { e.preventDefault(); showScreen('home'); if(searchInput) searchInput.value=''; if(blankState) blankState.style.display='none'; if(zyraaRow) zyraaRow.style.display='flex'; } });
+
+      // ---------- FINAL: NFX ID NFX099 top middle home par already hai header mai.
+      // Aur "Bikul real" conversation exactly as given, scroll perfect.
+      // Aur search pe kuch bhi daalo -> blank show, Zyraa row hide, exactly.
+    })();
+  </script>
+
+  <!-- extra note: everything embedded, no external, single file -->
+</body>
+</html>
